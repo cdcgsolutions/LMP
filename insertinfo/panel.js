@@ -562,7 +562,7 @@ class PanelGestionLMP {
                                 return '<span style="color: #94a3b8;">Sin audio</span>';
                             })()}</td>
                             <td class="CeldaAccionesCard" style="text-align: right;">
-                                <button type="button" class="BotonAccionItem BotonEditarItem" onclick="window.InstanciaPanel.EditarCancion('${C.IdCancion}')">
+                                <button type="button" class="BotonAccionItem BotonEditarItem" ${C.IdCancion === 'wamUxODI6wh7FXLGkF90' ? 'disabled' : `onclick="window.InstanciaPanel.EditarCancion('${C.IdCancion}')"`}>
                                     <i class="fa-solid fa-pen-to-square"></i> Editar
                                 </button>
                             </td>
@@ -578,6 +578,7 @@ class PanelGestionLMP {
     // -------------------------------------------------------------
     async ProcesarGuardarCancion(Evento) {
         if (Evento) Evento.preventDefault();
+        if (this.CancionEnEdicionId === "wamUxODI6wh7FXLGkF90") return;
 
         const Titulo = document.getElementById("FormCancionTitulo")?.value.trim();
         const Autor = document.getElementById("FormCancionAutor")?.value.trim();
@@ -745,6 +746,7 @@ class PanelGestionLMP {
     }
 
     EditarCancion(IdCancion) {
+        if (IdCancion === "wamUxODI6wh7FXLGkF90") return;
         const Cancion = this.Canciones.find(C => C.IdCancion === IdCancion);
         if (!Cancion) return;
 
@@ -776,6 +778,7 @@ class PanelGestionLMP {
     }
 
     async EliminarCancion(IdCancion, TituloCancion) {
+        if (IdCancion === "wamUxODI6wh7FXLGkF90") return;
         const Confirma = confirm(`¿Estás seguro de eliminar la canción "${TituloCancion}"?`);
         if (!Confirma) return;
 
@@ -849,10 +852,10 @@ class PanelGestionLMP {
                                 })()}
                             </td>
                             <td class="CeldaAccionesCard" style="text-align: right; white-space: nowrap;">
-                                <button type="button" class="BotonAccionItem BotonEditarItem" onclick="window.InstanciaPanel.EditarCancion('${C.IdCancion}')">
+                                <button type="button" class="BotonAccionItem BotonEditarItem" ${C.IdCancion === 'wamUxODI6wh7FXLGkF90' ? 'disabled' : `onclick="window.InstanciaPanel.EditarCancion('${C.IdCancion}')"`}>
                                     <i class="fa-solid fa-pen-to-square"></i> Editar
                                 </button>
-                                <button type="button" class="BotonAccionItem BotonBorrarItem" onclick="window.InstanciaPanel.EliminarCancion('${C.IdCancion}', '${this.EscaparComillas(C.Titulo)}')">
+                                <button type="button" class="BotonAccionItem BotonBorrarItem" ${C.IdCancion === 'wamUxODI6wh7FXLGkF90' ? 'disabled' : `onclick="window.InstanciaPanel.EliminarCancion('${C.IdCancion}', '${this.EscaparComillas(C.Titulo)}')"`}>
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </td>
