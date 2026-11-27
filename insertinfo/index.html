@@ -1137,6 +1137,30 @@
         </div>
     </div>
 
+    <!-- =============================================================
+         MODAL: TIEMPO AGOTADO
+         ============================================================= -->
+    <div id="ModalTiempoAgotado" class="ModalOverlay" style="display: none;" onclick="if(event.target === this) window.InstanciaPanel.CerrarModalTiempoAgotado()">
+        <div class="ModalContenedorFormulario" style="max-width: 400px; text-align: center; padding: 28px 24px; border-radius: var(--RadioBorde);">
+            <div style="margin-bottom: 16px;">
+                <div style="width: 58px; height: 58px; border-radius: 50%; background: #fee2e2; color: #dc2626; display: inline-flex; align-items: center; justify-content: center; font-size: 26px;">
+                    <i class="fa-solid fa-wifi"></i>
+                </div>
+            </div>
+            <h3 style="font-family: var(--FuenteTitulos); font-size: 18px; margin: 0 0 8px 0; color: var(--ColorTextoPrincipal);">
+                Tiempo Agotado
+            </h3>
+            <p style="font-size: 13.5px; color: var(--ColorTextoSecundario); line-height: 1.5; margin: 0 0 22px 0;">
+                El tiempo de espera de la solicitud ha finalizado sin respuesta del servidor.
+            </p>
+            <div style="display: flex; justify-content: center;">
+                <button type="button" class="BotonPrincipal" style="padding: 10px 32px; font-size: 14px;" onclick="window.InstanciaPanel.CerrarModalTiempoAgotado()">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal para Reproducir YouTube en el Panel -->
     <div id="ModalVisorYouTube" class="ModalOverlay" style="display: none;" onclick="if(event.target === this) window.InstanciaPanel.CerrarVisorYouTube()">
         <div class="ModalContenedorPartitura" style="max-width: 680px;">

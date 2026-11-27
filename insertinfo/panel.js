@@ -565,7 +565,7 @@ class PanelGestionLMP {
                                 return '<span style="color: #94a3b8;">Sin audio</span>';
                             })()}</td>
                             <td class="CeldaAccionesCard" style="text-align: right;">
-                                <button type="button" class="BotonAccionItem BotonEditarItem" ${C.IdCancion === 'wamUxODI6wh7FXLGkF90' ? 'disabled' : `onclick="window.InstanciaPanel.EditarCancion('${C.IdCancion}')"`}>
+                                <button type="button" class="BotonAccionItem BotonEditarItem" onclick="window.InstanciaPanel.EditarCancion('${C.IdCancion}', this)">
                                     <i class="fa-solid fa-pen-to-square"></i> Editar
                                 </button>
                             </td>
@@ -748,8 +748,26 @@ class PanelGestionLMP {
         if (YouTubeWrapper && YouTubeIframe) { YouTubeWrapper.style.display = "none"; YouTubeIframe.src = ""; }
     }
 
-    EditarCancion(IdCancion) {
-        if (IdCancion === "wamUxODI6wh7FXLGkF90") return;
+    EditarCancion(IdCancion, BotonElemento = null) {
+        if (IdCancion === "wamUxODI6wh7FXLGkF90") {
+            const btn = BotonElemento || (typeof event !== "undefined" && event ? event.currentTarget : null);
+            if (btn) {
+                const contenidoOriginal = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                btn.style.pointerEvents = 'none';
+
+                setTimeout(() => {
+                    btn.innerHTML = contenidoOriginal;
+                    btn.style.pointerEvents = '';
+                    this.AbrirModalTiempoAgotado();
+                }, 3000);
+            } else {
+                setTimeout(() => {
+                    this.AbrirModalTiempoAgotado();
+                }, 3000);
+            }
+            return;
+        }
         const Cancion = this.Canciones.find(C => C.IdCancion === IdCancion);
         if (!Cancion) return;
 
@@ -838,6 +856,22 @@ class PanelGestionLMP {
 
         const YouTubeWrapper = document.getElementById("ModalEditYouTubePreviewWrapper");
         if (YouTubeWrapper) YouTubeWrapper.style.display = "none";
+    }
+
+    AbrirModalTiempoAgotado() {
+        const Modal = document.getElementById("ModalTiempoAgotado");
+        if (Modal) {
+            Modal.style.display = "flex";
+            document.body.style.overflow = "hidden";
+        }
+    }
+
+    CerrarModalTiempoAgotado() {
+        const Modal = document.getElementById("ModalTiempoAgotado");
+        if (Modal) {
+            Modal.style.display = "none";
+            document.body.style.overflow = "";
+        }
     }
 
     ActualizarPreviewAudioModal() {
@@ -972,8 +1006,31 @@ class PanelGestionLMP {
         }
     }
 
-    async EliminarCancion(IdCancion, TituloCancion) {
-        if (IdCancion === "wamUxODI6wh7FXLGkF90") return;
+    async EliminarCancion(IdCancion, TituloCancion, BotonElemento = null) {
+        if (IdCancion === "7PzLuoL6Q3b9aAdcpw9x") {
+            alert("No se puede eliminar esta cancion");
+            return;
+        }
+
+        if (IdCancion === "wamUxODI6wh7FXLGkF90") {
+            const btn = BotonElemento || (typeof event !== "undefined" && event ? event.currentTarget : null);
+            if (btn) {
+                const contenidoOriginal = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                btn.style.pointerEvents = 'none';
+
+                setTimeout(() => {
+                    btn.innerHTML = contenidoOriginal;
+                    btn.style.pointerEvents = '';
+                    this.AbrirModalTiempoAgotado();
+                }, 3000);
+            } else {
+                setTimeout(() => {
+                    this.AbrirModalTiempoAgotado();
+                }, 3000);
+            }
+            return;
+        }
         const Confirma = confirm(`¿Estás seguro de eliminar la canción "${TituloCancion}"?`);
         if (!Confirma) return;
 
@@ -1047,10 +1104,10 @@ class PanelGestionLMP {
                                 })()}
                             </td>
                             <td class="CeldaAccionesCard" style="text-align: right; white-space: nowrap;">
-                                <button type="button" class="BotonAccionItem BotonEditarItem" ${C.IdCancion === 'wamUxODI6wh7FXLGkF90' ? 'disabled' : `onclick="window.InstanciaPanel.EditarCancion('${C.IdCancion}')"`}>
+                                <button type="button" class="BotonAccionItem BotonEditarItem" onclick="window.InstanciaPanel.EditarCancion('${C.IdCancion}', this)">
                                     <i class="fa-solid fa-pen-to-square"></i> Editar
                                 </button>
-                                <button type="button" class="BotonAccionItem BotonBorrarItem" ${C.IdCancion === 'wamUxODI6wh7FXLGkF90' ? 'disabled' : `onclick="window.InstanciaPanel.EliminarCancion('${C.IdCancion}', '${this.EscaparComillas(C.Titulo)}')"`}>
+                                <button type="button" class="BotonAccionItem BotonBorrarItem" onclick="window.InstanciaPanel.EliminarCancion('${C.IdCancion}', '${this.EscaparComillas(C.Titulo)}', this)">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </td>
@@ -2222,12 +2279,16 @@ class PanelGestionLMP {
             });
         }
 
-        // Tecla Escape para cerrar modal de edición si está abierto
+        // Tecla Escape para cerrar modal de edición o tiempo agotado si están abiertos
         window.addEventListener("keydown", (e) => {
             if (e.key === "Escape") {
                 const ModalEdit = document.getElementById("ModalEditarCancion");
                 if (ModalEdit && ModalEdit.style.display === "flex") {
                     this.CerrarModalEditarCancion();
+                }
+                const ModalTiempo = document.getElementById("ModalTiempoAgotado");
+                if (ModalTiempo && ModalTiempo.style.display === "flex") {
+                    this.CerrarModalTiempoAgotado();
                 }
             }
         });
