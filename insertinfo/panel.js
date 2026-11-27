@@ -440,6 +440,9 @@ class PanelGestionLMP {
         const SelectCancion = document.getElementById("FormCancionGenero");
         if (SelectCancion) SelectCancion.innerHTML = OpcionesGenerosHtml;
 
+        const SelectCancionModal = document.getElementById("ModalEditCancionGenero");
+        if (SelectCancionModal) SelectCancionModal.innerHTML = OpcionesGenerosHtml;
+
         const SelectPartitura = document.getElementById("FormPartituraGenero");
         if (SelectPartitura) SelectPartitura.innerHTML = OpcionesGenerosHtml;
 
@@ -750,31 +753,223 @@ class PanelGestionLMP {
         const Cancion = this.Canciones.find(C => C.IdCancion === IdCancion);
         if (!Cancion) return;
 
-        this.CancionEnEdicionId = IdCancion;
-        this.CambiarPestana("canciones");
+        this.AbrirModalEditarCancion(Cancion);
+    }
 
-        document.getElementById("FormCancionIdEdicion").value = IdCancion;
-        document.getElementById("FormCancionTitulo").value = Cancion.Titulo || "";
-        document.getElementById("FormCancionAutor").value = Cancion.Autor || "";
-        document.getElementById("FormCancionGenero").value = Cancion.Genero || "Taquirari";
-        document.getElementById("FormCancionTono").value = Cancion.TonoOriginal || "";
-        document.getElementById("FormCancionTempo").value = Cancion.TempoBPM || 108;
-        document.getElementById("FormCancionEsEstudiante").checked = Boolean(Cancion.EsEstudianteIFAEL);
-        document.getElementById("FormCancionDescripcion").value = Cancion.Descripcion || "";
-        document.getElementById("FormCancionLetra").value = Cancion.LetraConAcordes || Cancion.LetraLimpia || "";
-        document.getElementById("FormCancionAudioUrl").value = Cancion.AudioUrl || "";
+    AbrirModalEditarCancion(Cancion) {
+        if (!Cancion) return;
 
-        this.ActualizarPreviewAudio();
+        // Asignar ID
+        const InputId = document.getElementById("ModalEditCancionId");
+        if (InputId) InputId.value = Cancion.IdCancion;
 
-        const TituloForm = document.getElementById("TituloFormularioCancion");
-        const BtnGuardar = document.getElementById("BtnGuardarCancion");
-        const BtnCancelar = document.getElementById("BtnCancelarEdicionCancion");
+        // Título del encabezado del modal
+        const TituloHeader = document.getElementById("ModalEditarCancionTituloHeader");
+        if (TituloHeader) TituloHeader.textContent = `Editar Canción: ${Cancion.Titulo || 'Sin título'}`;
 
-        if (TituloForm) TituloForm.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Editando Canción: ${Cancion.Titulo}`;
-        if (BtnGuardar) BtnGuardar.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios de Canción';
-        if (BtnCancelar) BtnCancelar.style.display = "inline-flex";
+        // Asignar campos del formulario
+        const InputTitulo = document.getElementById("ModalEditCancionTitulo");
+        if (InputTitulo) InputTitulo.value = Cancion.Titulo || "";
 
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        const InputAutor = document.getElementById("ModalEditCancionAutor");
+        if (InputAutor) InputAutor.value = Cancion.Autor || "";
+
+        const SelectGenero = document.getElementById("ModalEditCancionGenero");
+        if (SelectGenero) SelectGenero.value = Cancion.Genero || "Taquirari";
+
+        const InputTono = document.getElementById("ModalEditCancionTono");
+        if (InputTono) InputTono.value = Cancion.TonoOriginal || "";
+
+        const InputTempo = document.getElementById("ModalEditCancionTempo");
+        if (InputTempo) InputTempo.value = Cancion.TempoBPM || 108;
+
+        const InputEsEstudiante = document.getElementById("ModalEditCancionEsEstudiante");
+        if (InputEsEstudiante) InputEsEstudiante.checked = Boolean(Cancion.EsEstudianteIFAEL);
+
+        const InputDescripcion = document.getElementById("ModalEditCancionDescripcion");
+        if (InputDescripcion) InputDescripcion.value = Cancion.Descripcion || "";
+
+        const InputLetra = document.getElementById("ModalEditCancionLetra");
+        if (InputLetra) InputLetra.value = Cancion.LetraConAcordes || Cancion.LetraLimpia || "";
+
+        const InputAudioUrl = document.getElementById("ModalEditCancionAudioUrl");
+        if (InputAudioUrl) InputAudioUrl.value = Cancion.AudioUrl || "";
+
+        // Resetear input de archivo y texto de dropzone
+        const InputArchivo = document.getElementById("ModalEditCancionAudioArchivo");
+        if (InputArchivo) InputArchivo.value = "";
+
+        const DropTextMain = document.getElementById("ModalEditDropzoneTextoPrincipal");
+        if (DropTextMain) {
+            if (Cancion.AudioUrl && !this.ExtraerIdYouTube(Cancion.AudioUrl)) {
+                DropTextMain.textContent = "Audio actual cargado (o selecciona otro para reemplazar)";
+            } else {
+                DropTextMain.textContent = "Seleccionar archivo MP3 / Audio";
+            }
+        }
+
+        // Actualizar previsualización de audio / YouTube
+        this.ActualizarPreviewAudioModal();
+
+        // Mostrar el modal y bloquear scroll de fondo
+        const Modal = document.getElementById("ModalEditarCancion");
+        if (Modal) {
+            Modal.style.display = "flex";
+            document.body.style.overflow = "hidden";
+        }
+    }
+
+    CerrarModalEditarCancion() {
+        const Modal = document.getElementById("ModalEditarCancion");
+        if (Modal) Modal.style.display = "none";
+        document.body.style.overflow = "";
+
+        // Detener audio HTML5 si estuviera sonando
+        const AudioElem = document.getElementById("ModalEditAudioPreviewElemento");
+        if (AudioElem) {
+            AudioElem.pause();
+            AudioElem.src = "";
+            AudioElem.style.display = "none";
+        }
+
+        // Limpiar YouTube iframe
+        const YouTubeIframe = document.getElementById("ModalEditYouTubePreviewIframe");
+        if (YouTubeIframe) YouTubeIframe.src = "";
+
+        const YouTubeWrapper = document.getElementById("ModalEditYouTubePreviewWrapper");
+        if (YouTubeWrapper) YouTubeWrapper.style.display = "none";
+    }
+
+    ActualizarPreviewAudioModal() {
+        const InputUrl = document.getElementById("ModalEditCancionAudioUrl");
+        const AudioElem = document.getElementById("ModalEditAudioPreviewElemento");
+        const YouTubeWrapper = document.getElementById("ModalEditYouTubePreviewWrapper");
+        const YouTubeIframe = document.getElementById("ModalEditYouTubePreviewIframe");
+
+        const Valor = InputUrl ? InputUrl.value.trim() : "";
+        const IdYT = this.ExtraerIdYouTube(Valor);
+
+        if (IdYT) {
+            if (AudioElem) { AudioElem.style.display = "none"; AudioElem.src = ""; }
+            if (YouTubeWrapper && YouTubeIframe) {
+                YouTubeIframe.src = `https://www.youtube-nocookie.com/embed/${IdYT}`;
+                YouTubeWrapper.style.display = "block";
+            }
+        } else if (Valor && (Valor.startsWith("http://") || Valor.startsWith("https://") || Valor.includes("cloudinary.com"))) {
+            if (YouTubeWrapper && YouTubeIframe) {
+                YouTubeWrapper.style.display = "none";
+                YouTubeIframe.src = "";
+            }
+            if (AudioElem) {
+                AudioElem.src = Valor;
+                AudioElem.style.display = "block";
+            }
+        } else {
+            if (AudioElem) { AudioElem.style.display = "none"; AudioElem.src = ""; }
+            if (YouTubeWrapper && YouTubeIframe) {
+                YouTubeWrapper.style.display = "none";
+                YouTubeIframe.src = "";
+            }
+        }
+    }
+
+    InsertarAcordeModal(Acorde) {
+        const Textarea = document.getElementById("ModalEditCancionLetra");
+        if (!Textarea) return;
+
+        const TextoInsertar = `[${Acorde}] `;
+        const PosInicio = Textarea.selectionStart;
+        const PosFin = Textarea.selectionEnd;
+        const ValorActual = Textarea.value;
+
+        Textarea.value = ValorActual.substring(0, PosInicio) + TextoInsertar + ValorActual.substring(PosFin);
+        Textarea.focus();
+        Textarea.selectionStart = Textarea.selectionEnd = PosInicio + TextoInsertar.length;
+    }
+
+    async ProcesarGuardarCancionModal(Evento) {
+        if (Evento) Evento.preventDefault();
+
+        const IdCancion = document.getElementById("ModalEditCancionId")?.value;
+        if (!IdCancion || IdCancion === "wamUxODI6wh7FXLGkF90") return;
+
+        const Titulo = document.getElementById("ModalEditCancionTitulo")?.value.trim();
+        const Autor = document.getElementById("ModalEditCancionAutor")?.value.trim();
+        const Genero = document.getElementById("ModalEditCancionGenero")?.value;
+        const Tono = document.getElementById("ModalEditCancionTono")?.value.trim() || "Do Mayor (C)";
+        const Tempo = Number(document.getElementById("ModalEditCancionTempo")?.value) || 108;
+        const EsEstudiante = document.getElementById("ModalEditCancionEsEstudiante")?.checked || false;
+        const Descripcion = document.getElementById("ModalEditCancionDescripcion")?.value.trim() || "";
+        const Letra = document.getElementById("ModalEditCancionLetra")?.value.trim();
+
+        const InputAudio = document.getElementById("ModalEditCancionAudioArchivo");
+        let AudioUrl = document.getElementById("ModalEditCancionAudioUrl")?.value.trim() || "";
+
+        if (!Titulo || !Letra) {
+            this.MostrarToast("Por favor ingresa al menos el Título y la Letra de la canción.", "Error");
+            return;
+        }
+
+        const BtnGuardar = document.getElementById("ModalEditBtnGuardarCancion");
+        const BarraProgreso = document.getElementById("ModalEditBarraProgresoCancion");
+        const BarraInner = document.getElementById("ModalEditBarraProgresoCancionInner");
+
+        try {
+            if (BtnGuardar) {
+                BtnGuardar.disabled = true;
+                BtnGuardar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando cambios...';
+            }
+
+            if (BarraProgreso && BarraInner) {
+                BarraProgreso.style.display = "block";
+                BarraInner.style.width = "30%";
+            }
+
+            // Subir Audio a Cloudinary si el usuario seleccionó un nuevo archivo en el modal
+            if (InputAudio && InputAudio.files && InputAudio.files.length > 0 && this.Cloudinary) {
+                if (BtnGuardar) BtnGuardar.innerHTML = '<i class="fa-solid fa-cloud-arrow-up fa-fade"></i> Subiendo audio a Cloudinary...';
+                if (BarraInner) BarraInner.style.width = "60%";
+                const ResAudio = await this.Cloudinary.SubirAudio(InputAudio.files[0]);
+                if (ResAudio) AudioUrl = ResAudio;
+            }
+
+            if (BarraInner) BarraInner.style.width = "85%";
+
+            const LetraLimpia = Letra.replace(/\[[^\]]+\]/g, "").replace(/ {2,}/g, " ").trim();
+
+            const DatosActualizados = {
+                Titulo: Titulo,
+                Autor: Autor || "Compositor Anónimo",
+                Genero: Genero || "Taquirari",
+                TonoOriginal: Tono,
+                TempoBPM: Tempo,
+                EsEstudianteIFAEL: EsEstudiante,
+                Descripcion: Descripcion,
+                LetraConAcordes: Letra,
+                LetraLimpia: LetraLimpia,
+                AudioUrl: AudioUrl,
+                FechaActualizacion: new Date().toISOString()
+            };
+
+            const db = this.Firebase.ObtenerFirestore();
+            await db.collection("Canciones").doc(IdCancion).update(DatosActualizados);
+
+            if (BarraInner) BarraInner.style.width = "100%";
+            this.MostrarToast(`¡Canción "${Titulo}" actualizada con éxito!`, "Exito");
+
+            this.CerrarModalEditarCancion();
+            await this.CargarDatosDesdeFirestore();
+
+        } catch (Error) {
+            console.error("Error al actualizar canción en modal:", Error);
+            this.MostrarToast(`Error al guardar: ${Error.message}`, "Error");
+        } finally {
+            if (BtnGuardar) {
+                BtnGuardar.disabled = false;
+                BtnGuardar.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios';
+            }
+            if (BarraProgreso) BarraProgreso.style.display = "none";
+        }
     }
 
     async EliminarCancion(IdCancion, TituloCancion) {
@@ -1932,6 +2127,7 @@ class PanelGestionLMP {
 
         // Formularios Principales
         document.getElementById("FormularioCancion")?.addEventListener("submit", (e) => this.ProcesarGuardarCancion(e));
+        document.getElementById("FormularioEditarCancionModal")?.addEventListener("submit", (e) => this.ProcesarGuardarCancionModal(e));
         document.getElementById("FormularioPartitura")?.addEventListener("submit", (e) => this.ProcesarGuardarPartitura(e));
         document.getElementById("FormularioGenero")?.addEventListener("submit", (e) => this.ProcesarGuardarGenero(e));
         document.getElementById("FormularioArtista")?.addEventListener("submit", (e) => this.ProcesarGuardarArtista(e));
@@ -1971,6 +2167,70 @@ class PanelGestionLMP {
                 }
             });
         }
+
+        // 1c. Modal Editar Canción: Input URL y Dropzone de Audio
+        const InputUrlModal = document.getElementById("ModalEditCancionAudioUrl");
+        if (InputUrlModal) {
+            InputUrlModal.addEventListener("input", () => this.ActualizarPreviewAudioModal());
+            InputUrlModal.addEventListener("change", () => this.ActualizarPreviewAudioModal());
+        }
+
+        const InputAudioModal = document.getElementById("ModalEditCancionAudioArchivo");
+        const AudioElemModal = document.getElementById("ModalEditAudioPreviewElemento");
+        const DropzoneModal = document.getElementById("ModalEditDropzoneAudio");
+        const DropTextModal = document.getElementById("ModalEditDropzoneTextoPrincipal");
+
+        if (InputAudioModal && AudioElemModal) {
+            InputAudioModal.addEventListener("change", () => {
+                if (InputAudioModal.files && InputAudioModal.files[0]) {
+                    const archivo = InputAudioModal.files[0];
+                    AudioElemModal.src = URL.createObjectURL(archivo);
+                    AudioElemModal.style.display = "block";
+                    if (DropTextModal) DropTextModal.textContent = `Archivo seleccionado: ${archivo.name}`;
+                }
+            });
+        }
+
+        if (DropzoneModal && InputAudioModal) {
+            ['dragenter', 'dragover'].forEach(evName => {
+                DropzoneModal.addEventListener(evName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    DropzoneModal.classList.add('DragOverActivo');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evName => {
+                DropzoneModal.addEventListener(evName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    DropzoneModal.classList.remove('DragOverActivo');
+                });
+            });
+
+            DropzoneModal.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                if (dt && dt.files && dt.files.length > 0) {
+                    InputAudioModal.files = dt.files;
+                    const archivo = dt.files[0];
+                    if (DropTextModal) DropTextModal.textContent = `Archivo seleccionado: ${archivo.name}`;
+                    if (AudioElemModal) {
+                        AudioElemModal.src = URL.createObjectURL(archivo);
+                        AudioElemModal.style.display = "block";
+                    }
+                }
+            });
+        }
+
+        // Tecla Escape para cerrar modal de edición si está abierto
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                const ModalEdit = document.getElementById("ModalEditarCancion");
+                if (ModalEdit && ModalEdit.style.display === "flex") {
+                    this.CerrarModalEditarCancion();
+                }
+            }
+        });
 
         // 2. Partitura preview
         const InputPartitura = document.getElementById("FormPartituraArchivo");

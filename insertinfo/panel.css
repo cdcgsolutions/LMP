@@ -1624,6 +1624,70 @@ body {
     background: #ffffff;
 }
 
+/* Modal de Edición de Contenido (Canciones / Obras) */
+.ModalContenedorFormulario {
+    background: #ffffff;
+    border-radius: var(--RadioBorde);
+    max-width: 840px;
+    width: 100%;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    animation: toastEntrada 0.2s ease-out;
+}
+
+.ModalHeaderFormulario {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--ColorBorde);
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.ModalBodyFormulario {
+    padding: 20px 24px;
+    overflow-y: auto;
+    flex: 1;
+    background: #ffffff;
+}
+
+.ModalFooterFormulario {
+    padding: 14px 22px;
+    border-top: 1px solid var(--ColorBorde);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    background: #ffffff;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+}
+
+.DragOverActivo {
+    border-color: var(--ColorPrimario) !important;
+    background: #f0fdf4 !important;
+}
+
+@media (max-width: 768px) {
+    .ModalContenedorFormulario {
+        max-height: 96vh;
+        border-radius: var(--RadioPequeno);
+    }
+    .ModalBodyFormulario {
+        padding: 16px 14px;
+    }
+    .ModalFooterFormulario {
+        padding: 12px 14px;
+    }
+}
+
 /* Barra de Búsqueda de Sección */
 .BarraBusquedaSeccionAdmin {
     display: flex;
